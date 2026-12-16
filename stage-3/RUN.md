@@ -1,0 +1,25 @@
+# Exposure — Stage 3
+
+HTTP API service and browser Operations Dashboard tracking multi-ecosystem deployments (`plain`, `wren`, `heron`, `crane`), release dependency requirements, `via` top-level tracing, coordinated multi-package patch plans, `as_of` historical queries, and Stage-1/Stage-2 state upgrade import.
+
+## Build and Run
+
+From this directory (`stage-3/`):
+
+```sh
+docker build -t exposure-stage-3 .
+docker run --rm -p 8080:8080 -e PORT=8080 exposure-stage-3
+```
+
+To verify health and open the operations dashboard:
+
+```sh
+curl -f http://localhost:8080/health
+# Browser: http://localhost:8080/dashboard
+```
+
+## Runtime Configuration
+
+- `PORT`: HTTP listening port inside the container (default: `8080`).
+- `EXPOSURE_DB_PATH`: Persistent SQLite database path inside the container (default: `/data/exposure.db`, WAL mode with `PRAGMA synchronous=FULL`).
+- Runtime requires zero outbound network access; the dashboard is 100% self-contained.
