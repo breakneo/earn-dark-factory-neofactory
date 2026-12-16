@@ -465,13 +465,13 @@ def test_planner_starting_policy_and_summary_and_export_import(tmp_path: Path) -
             )
         )
 
-        # Plan on day 3 (3 % 7 == 3 in d1.windows) with 1 slot -> starting policy picks 1.2.0
+        # Plan on day 3 (3 % 7 == 3 in d1.windows) with 1 slot -> optimal newest safe 1.3.0
         st, plan_body = _run(
             svc1.create_plan(_auth("tok-ops"), ["p-1"], _j({"day": 3, "slots": 1}))
         )
         assert st == 201
         assert plan_body["plan"]["upgrades"] == [
-            {"deployment_id": "d1", "ecosystem": "plain", "package": "libz", "version": "1.2.0"}
+            {"deployment_id": "d1", "ecosystem": "plain", "package": "libz", "version": "1.3.0"}
         ]
 
         # Plan did NOT change what d1 runs (§1 rule 1)
