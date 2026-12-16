@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exposure Operations Dashboard</title>
+  <link rel="stylesheet" href="/dashboard/styles.css">
+  <script src="/dashboard/app.js" defer></script>
+</head>
+<body class="state-locked">
+  <div class="page-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M7.5 14.5L10.8 11.2L13.3 13.7L17 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17" cy="9.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1 class="brand-title">Exposure</h1>
+          <p class="brand-subtitle" id="brand-subtitle">Fleet vulnerability operations console</p>
+        </div>
+      </div>
+
+      <form class="auth-form" id="auth-form" novalidate>
+        <label class="sr-only" for="token-input">Operations token</label>
+        <input
+          id="token-input"
+          class="token-input"
+          type="text"
+          data-testid="dashboard-token"
+          placeholder="Enter operations bearer token"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <div class="auth-actions">
+          <button type="submit" class="btn-primary" data-testid="dashboard-open">Open dashboard</button>
+          <button type="button" class="btn-secondary" id="refresh-btn" data-testid="dashboard-refresh" hidden>Refresh</button>
+        </div>
+      </form>
+    </header>
+
+    <div
+      id="error-banner"
+      class="error-banner"
+      role="alert"
+      data-testid="dashboard-error"
+      hidden
+    ></div>
+
+    <section class="signin-note" id="signin-note" aria-label="Console overview">
+      <p>Inspect fleet exposure risk, SLA deadlines, and package states across plain, wren, heron, and crane ecosystems using an authorized operations token.</p>
+    </section>
+
+    <main id="fleet-workspace" class="workspace" hidden>
+      <section class="kpi-grid" aria-label="Fleet summary metrics">
+        <div class="kpi-card">
+          <span class="kpi-label">Current day</span>
+          <span class="kpi-value" data-testid="summary-day">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Open exposures</span>
+          <span class="kpi-value" data-testid="summary-open-exposures">0</span>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <span class="kpi-label">Overdue</span>
+          <span class="kpi-value" data-testid="summary-overdue">0</span>
+        </div>
+        <div class="kpi-card kpi-danger">
+          <span class="kpi-label">Exploited open</span>
+          <span class="kpi-value" data-testid="summary-exploited-open">0</span>
+        </div>
+        <div class="kpi-card kpi-risk">
+          <span class="kpi-label">Fleet risk</span>
+          <span class="kpi-value" data-testid="summary-risk">0</span>
+        </div>
+      </section>
+
+      <section class="visual-strip" aria-label="Exposure breakdown">
+        <div class="chart-panel">
+          <div class="chart-header">
+            <h2 class="chart-title">State breakdown</h2>
+            <span class="chart-meta" id="state-breakdown-meta"></span>
+          </div>
+          <svg id="state-chart-svg" class="bar-svg" viewBox="0 0 400 18" preserveAspectRatio="none" role="img" aria-label="Exposure state distribution"></svg>
+          <div class="chart-legend" id="state-legend"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-header">
+            <h2 class="chart-title">Ecosystem mix</h2>
+            <span class="chart-meta" id="eco-breakdown-meta"></span>
+          </div>
+          <svg id="eco-chart-svg" class="bar-svg" viewBox="0 0 400 18" preserveAspectRatio="none" role="img" aria-label="Exposure ecosystem distribution"></svg>
+          <div class="chart-legend" id="eco-legend"></div>
+        </div>
+      </section>
+
+      <section class="table-section" aria-label="Open exposures">
+        <div class="controls-bar">
+          <div class="controls-left">
+            <h2 class="section-title">Open exposures</h2>
+            <div class="control-group">
+              <label class="control-label" for="ecosystem-select">Ecosystem</label>
+              <select id="ecosystem-select" class="eco-select" data-testid="exposures-ecosystem">
+                <option value="">All ecosystems</option>
+                <option value="plain">plain</option>
+                <option value="wren">wren</option>
+                <option value="heron">heron</option>
+                <option value="crane">crane</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <fieldset class="state-filter" id="state-filter">
+              <legend class="sr-only">Filter by state</legend>
+              <label class="seg-option">
+                <input type="radio" name="stateFilter" value="all" checked>
+                <span>All</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="stateFilter" value="exploited">
+                <span>Exploited</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="stateFilter" value="overdue">
+                <span>Overdue</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="stateFilter" value="open">
+                <span>Open</span>
+              </label>
+            </fieldset>
+
+            <label class="sr-only" for="search-input">Search exposures</label>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Filter deployment, advisory, package"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div id="scope-notice" class="scope-notice" hidden></div>
+
+        <div class="table-wrap">
+          <table class="exposures-table">
+            <thead>
+              <tr>
+                <th scope="col">Deployment</th>
+                <th scope="col">Advisory</th>
+                <th scope="col">Package</th>
+                <th scope="col">Version</th>
+                <th scope="col" class="num-col">Fix by</th>
+                <th scope="col">State</th>
+              </tr>
+            </thead>
+            <tbody id="exposures-body" data-testid="exposures"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          No open exposures match the current filter.
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
